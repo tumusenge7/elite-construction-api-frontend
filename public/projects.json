@@ -1,0 +1,167 @@
+[
+  {
+    "id": "1",
+    "name": "3208 Highlander Point, Gr...",
+    "slug": "highlander-point",
+    "location": "Sanford, NC",
+    "type": "Residential",
+    "dateCompleted": "2026-06-15",
+    "description": "A modern single-family residence with contemporary architecture, open-concept living, and energy-efficient finishes.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Highlander+Point",
+    "featured": true
+  },
+  {
+    "id": "2",
+    "name": "Sanford, NC Real Estate",
+    "slug": "sanford-nc-real-estate",
+    "location": "Sanford, NC",
+    "type": "Residential",
+    "dateCompleted": "2026-05-22",
+    "description": "A curated real estate development featuring modern townhomes and landscaped communal spaces.",
+    "image": "https://placehold.co/600x400/2563eb/ffffff?text=Sanford+NC",
+    "featured": false
+  },
+  {
+    "id": "3",
+    "name": "Troutman, NC Single Family",
+    "slug": "troutman-single-family",
+    "location": "Troutman, NC",
+    "type": "Residential",
+    "dateCompleted": "2026-04-10",
+    "description": "Custom single-family home blending Craftsman styling with modern interiors and a finished basement.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Troutman+Home",
+    "featured": false
+  },
+  {
+    "id": "4",
+    "name": "Montgomery, AL Real Estate",
+    "slug": "montgomery-al-real-estate",
+    "location": "Montgomery, AL",
+    "type": "Commercial",
+    "dateCompleted": "2026-03-05",
+    "description": "A mixed-use commercial property with retail frontage and upper-floor office space, fully renovated.",
+    "image": "https://placehold.co/600x400/475569/ffffff?text=Montgomery+AL",
+    "featured": false
+  },
+  {
+    "id": "5",
+    "name": "Pulte Homes in Atlanta, GA",
+    "slug": "pulte-homes-atlanta",
+    "location": "Atlanta, GA",
+    "type": "Residential",
+    "dateCompleted": "2026-02-18",
+    "description": "New-construction Pulte homes in a master-planned community with resort-style amenities.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Pulte+Atlanta",
+    "featured": true
+  },
+  {
+    "id": "6",
+    "name": "Lexington, NC Homes",
+    "slug": "lexington-nc-homes",
+    "location": "Lexington, NC",
+    "type": "Residential",
+    "dateCompleted": "2026-01-20",
+    "description": "A portfolio of newly renovated homes in historic downtown Lexington with modern upgrades.",
+    "image": "https://placehold.co/600x400/2563eb/ffffff?text=Lexington+Homes",
+    "featured": false
+  },
+  {
+    "id": "7",
+    "name": "Goldsboro, NC Real Estate",
+    "slug": "goldsboro-nc-real-estate",
+    "location": "Goldsboro, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-11-30",
+    "description": "Suburban residential development with energy-efficient homes and tree-lined streetscapes.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Goldsboro+NC",
+    "featured": false
+  },
+  {
+    "id": "8",
+    "name": "143 Valleymist Ln",
+    "slug": "valleymist-ln",
+    "location": "Moore County, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-10-12",
+    "description": "A custom-built luxury estate overlooking rolling hills, featuring a home theater and wine cellar.",
+    "image": "https://placehold.co/600x400/475569/ffffff?text=Valleymist+Ln",
+    "featured": false
+  },
+  {
+    "id": "9",
+    "name": "257 Rambling Rd",
+    "slug": "rambling-rd",
+    "location": "Greenfield, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-09-08",
+    "description": "A charming Country-Rustic home with a wraparound porch and mature landscaping.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Rambling+Rd",
+    "featured": false
+  },
+  {
+    "id": "10",
+    "name": "1013 Milkweed Ct",
+    "slug": "milkweed-ct",
+    "location": "Zebulon, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-08-14",
+    "description": "Contemporary two-story family home with a gourmet kitchen and finished basement recreation area.",
+    "image": "https://placehold.co/600x400/2563eb/ffffff?text=Milkweed+Ct",
+    "featured": false
+  },
+  {
+    "id": "11",
+    "name": "195 Moravian Ct",
+    "slug": "moravian-ct",
+    "location": "Advance, NC",
+    "type": "Renovation",
+    "dateCompleted": "2025-07-03",
+    "description": "Full interior renovation of a historic Moravian home preserving original character details.",
+    "image": "https://placehold.co/600x400/475569/ffffff?text=Moravian+Ct",
+    "featured": false
+  },
+  {
+    "id": "12",
+    "name": "1118 Woodbridge Blvd",
+    "slug": "woodbridge-blvd",
+    "location": "Lewisville, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-05-27",
+    "description": "Waterfront townhome with panoramic lake views, premium finishes, and private dock access.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Woodbridge+Blvd",
+    "featured": true
+  },
+  {
+    "id": "13",
+    "name": "Houses For Rent in White",
+    "slug": "houses-for-rent-white",
+    "location": "White, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-04-16",
+    "description": "A rental portfolio of modern, move-in-ready homes with consistent tenancy and strong returns.",
+    "image": "https://placehold.co/600x400/2563eb/ffffff?text=White+NC+Rentals",
+    "featured": false
+  },
+  {
+    "id": "14",
+    "name": "Apex NC Real Estate",
+    "slug": "apex-nc-real-estate",
+    "location": "Apex, NC",
+    "type": "Commercial",
+    "dateCompleted": "2025-03-09",
+    "description": "Mixed-use commercial-retail complex in downtown Apex with ground-floor storefronts and loft offices.",
+    "image": "https://placehold.co/600x400/475569/ffffff?text=Apex+NC",
+    "featured": false
+  },
+  {
+    "id": "15",
+    "name": "317 Glenlea Ln",
+    "slug": "glenlea-ln",
+    "location": "Greenville, NC",
+    "type": "Residential",
+    "dateCompleted": "2025-02-01",
+    "description": "A modern farmhouse with soaring ceilings, exposed beams, and a wraparound covered porch.",
+    "image": "https://placehold.co/600x400/1e3a8a/ffffff?text=Glenlea+Ln",
+    "featured": false
+  }
+]

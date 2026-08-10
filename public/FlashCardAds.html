@@ -1,0 +1,369 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blog Flash Card Ads</title>
+<style>
+  /* ===== Configuration (tweak these to brand-match) ===== */
+  :root {
+    --fc-duration: 5000ms;          /* 5 seconds per card */
+    --fc-fade: 0.6s;                /* fade transition speed */
+    --fc-accent: #3b82f6;           /* brand blue */
+    --fc-accent-contrast: #ffffff;
+  }
+
+  /* ===== Host / layout ===== */
+  .flash-card-ads {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #1f2937;            /* fallback while loading */
+    font-family: ui system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  }
+
+  /* ===== Viewport: holds all cards as stacked layers ===== */
+  .flash-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;          /* wide project-photo look */
+    outline: 2px solid transparent; /* keep focus ring visible */
+  }
+
+  /* ===== Individual card ===== */
+  .flash-card {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity var(--fc-fade) ease-in-out,
+      transform var(--fc-fade) ease-in-out;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  .flash-card.active {
+    opacity: 1;
+    transform: scale(1);
+    z-index: 2;
+  }
+
+  .flash-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: inherit;
+  }
+
+  /* dark gradient overlay so white text stays readable */
+  .flash-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      rgba(0, 0, 0, 0.45) 0%,
+      rgba(0, 0, 0, 0.25) 40%,
+      rgba(0, 0, 0, 0.55) 100%);
+    border-radius: inherit;
+  }
+
+  /* content anchor (bottom-left by default) */
+  .flash-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.25rem 2rem;
+    border-radius: 0 0 1rem 1rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.55), transparent 40%);
+    z-index: 1;
+  }
+
+  .flash-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--fc-accent-contrast);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    line-height: 1.25;
+  }
+
+  .flash-btn {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    background: var(--fc-accent);
+    color: var(--fc-accent-contrast);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    transition: background 0.2s ease;
+  }
+  .flash-btn:hover { background: #2563eb; }
+
+  /* ===== Progress bar (bottom) ===== */
+  .flash-progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.12);
+  }
+  .flash-progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    background: var(--fc-accent);
+    transition: none;     /* controlled manually so hover-pause is exact */
+  }
+  .flash-progress-bar.paused { opacity: 0.55; }
+
+  /* pause indicator (spinner dots) */
+  .flash-pause-hint {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    gap: 0.25rem;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .flash-card-ads:hover .flash-pause-hint { opacity: 1; }
+  .flash-pause-hint span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.6);
+  }
+
+  /* ===== Loading / empty states ===== */
+  .flash-splash {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #d1d5db;
+    z-index: 3;
+  }
+
+  /* ===== RESPONSIVE (stack vertically on phones) ===== */
+  @media (max-width: 640px) {
+    .flash-viewport { aspect-ratio: 4 / 3; }       /* taller on portrait phones */
+    .flash-title { font-size: 1.2rem; }
+    .flash-content { padding: 1rem 1rem 1.75rem; }
+    .flash-card-ads { border-radius: 0.75rem; }
+  }
+</style>
+</head>
+
+<body>
+  <!--
+    HOW TO PULL BLOG POSTS DYNAMICALLY
+    ----------------------------------
+    The widget auto-fetches published posts from the API.
+    Default endpoint:  /api/blog?status=published
+      (public GET route on the Elite Construction backend).
+      Response shape:  { success, data: [ { title, slug, featuredImage, ... } ] }
+    Override the endpoint by setting a data-api attribute, e.g.:
+      <div id="flash-card-ads" data-api="/api/blog?status=published&limit=6">
+    -->
+  <div id="flash-card-ads" class="flash-card-ads" data-api="/api/blog?status=published">
+    <div class="flash-splash">Loading blog posts…</div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var root    = document.getElementById("flash-card-ads");
+  var api     = root.dataset.api || "/api/blog?status=published";
+  var DURATION = 5000;                 // 5s per card
+  var CARD_COUNT = 3;                 // show 3 cards per sequence
+
+  // Fallback sample posts (used only if the API is unreachable)
+  var SAMPLE = [
+    { title: "Welcome to Elite Construction",          slug: "welcome",   image: null },
+    { title: "Kabirigi: Building Excellence",            slug: "kabirigi",   image: null },
+    { title: "Latest Project Updates & Insights",      slug: "latest-updates", image: null }
+  ];
+
+  function normalize(p) {
+    return {
+      title:  p.title || p.name || "Untitled",
+      slug:   p.slug || "",
+      image:  p.featuredImage || p.coverImage || p.image || p.cover_image || null,
+      link:   "/insights/" + (p.slug || "")
+    };
+  }
+
+  // Pull posts dynamically from the API
+  function fetchPosts() {
+    return fetch(api, { credentials: "same-origin" })
+      .then(function (r) { if (!r.ok) { throw new Error("HTTP " + r.status); } return r.json(); })
+      .then(function (json) {
+        var list = Array.isArray(json) ? json : (json.data || json.items || []);
+        return list.map(normalize);
+      })
+      .catch(function (err) {
+        console.error("FlashCardAds — could not load blog posts:", err);
+        return SAMPLE;
+      });
+  }
+
+  // Ensure we always have exactly CARD_COUNT items (cycle the list if needed)
+  function buildDeck(posts) {
+    if (!posts.length) posts = SAMPLE;
+    var deck = [];
+    for (var i = 0; i < CARD_COUNT; i++) {
+      deck.push(posts[i % posts.length]);
+    }
+    return deck;
+  }
+
+  function render(deck) {
+    root.innerHTML = "";
+
+    var viewport = document.createElement("div");
+    viewport.className = "flash-viewport";
+
+    deck.forEach(function (post, i) {
+      var card = document.createElement("div");
+      card.className = "flash-card" + (i === 0 ? " active" : "");
+      card.setAttribute("data-index", i);
+
+      var img = document.createElement("img");
+      if (post.image) {
+        img.src = post.image;
+        img.alt = post.title;
+      } else {
+        // gradient fallback that still looks like a project photo
+        img.src = "";
+        img.alt = post.title;
+        img.style.background = "linear-gradient(135deg,#3b82f6,#1e40af)";
+      }
+      card.appendChild(img);
+
+      var overlay = document.createElement("div");
+      overlay.className = "flash-overlay";
+      card.appendChild(overlay);
+
+      var content = document.createElement("div");
+      content.className = "flash-content";
+
+      var title = document.createElement("h3");
+      title.className = "flash-title";
+      title.textContent = post.title;
+      content.appendChild(title);
+
+      var btn = document.createElement("a");
+      btn.className = "flash-btn";
+      btn.href = post.link;
+      btn.innerHTML = "Read More \u2192";   // "Read More →"
+      content.appendChild(btn);
+
+      card.appendChild(content);
+      viewport.appendChild(card);
+    });
+
+    var track = document.createElement("div");
+    track.className = "flash-progress-track";
+    var bar = document.createElement("div");
+    bar.className = "flash-progress-bar";
+    track.appendChild(bar);
+
+    var pauseHint = document.createElement("div");
+    pauseHint.className = "flash-pause-hint";
+    ["", "", ""].forEach(function () {
+      var s = document.createElement("span");
+      pauseHint.appendChild(s);
+    });
+
+    root.appendChild(viewport);
+    root.appendChild(track);
+    root.appendChild(pauseHint);
+
+    return { viewport: viewport, bar: bar };
+  }
+
+  function init() {
+    fetchPosts().then(function (posts) {
+      var deck   = buildDeck(posts);
+      var nodes   = render(deck);
+      var cards   = nodes.viewport.querySelectorAll(".flash-card");
+      var bar     = nodes.bar;
+      var timer   = null;
+      var current  = 0;
+
+      function resetBar() {
+        bar.style.transition = "none";
+        bar.style.width = "0%";
+        // force reflow then re-enable transition
+        void bar.offsetWidth;
+        bar.style.transition = "width 5000ms linear";
+        bar.style.width = "100%";
+        bar.classList.remove("paused");
+      }
+
+      function toIndex(idx) {
+        cards[current].classList.remove("active");
+        current = (idx + cards.length) % cards.length;
+        cards[current].classList.add("active");
+        resetBar();
+      }
+
+      function tick() {
+        toIndex(current + 1);
+      }
+
+      function startProgress() {
+        bar.classList.remove("paused");
+        resetBar();
+      }
+
+      function pauseProgress() {
+        bar.classList.add("paused");
+        clearTimeout(timer);
+      }
+
+      resetBar();
+
+      // hover pause
+      root.addEventListener("mouseenter", function () {
+        clearTimeout(timer);
+        bar.classList.add("paused");
+        bar.style.transition = "none";
+      });
+      root.addEventListener("mouseleave", function () {
+        startProgress();
+        timer = setTimeout(tick, DURATION);
+      });
+
+      // kick off rotation
+      timer = setTimeout(tick, DURATION);
+    });
+  }
+
+  // Run once DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

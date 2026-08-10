@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Project Gallery - Elite Design and Construction Group Ltd</title>
+<style>
+  :root {
+    --brand-dark: #1a3a5c;     /* Elite primary */
+    --brand-accent: #3b82f6;   /* Elite accent */
+    --brand-light: #eff4ff;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --border: #e5e7eb;
+    --radius: 0.75rem;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Roboto", sans-serif;
+    background: #f8fafc;
+    color: var(--text-primary);
+    line-height: 1.5;
+    padding: 2rem 1rem;
+  }
+
+  .gallery {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* ===== Header ===== */
+  .gallery-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .gallery-header .badge {
+    display: inline-block;
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+  }
+  .gallery-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--brand-dark);
+    margin-bottom: 0.5rem;
+  }
+  .gallery-header p { color: var(--text-secondary); }
+
+  /* ===== Filter bar ===== */
+  .filter-bar {
+    display: flex;
+    flex-wrap: gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+  }
+  .filter-bar button {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-bar button:hover {
+    background: var(--brand-light);
+    color: var(--brand-dark);
+  }
+  .filter-bar button.active,
+  .filter-bar button[data-active="true"] {
+    background: var(--brand-dark);
+    color: #fff;
+    border-color: var(--brand-dark);
+  }
+
+  /* ===== Grid ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.75rem;
+  }
+
+  /* ===== Card ===== */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.2s ease;
+  }
+  .card.loaded { opacity: 1; transform: translateY(0); }
+  .card:hover {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.12), 0 4px 6px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+  }
+
+  .card-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    background: #e5e7eb;
+  }
+  .card-img.placeholder {
+    background: linear-gradient(135deg, var(--brand-dark), #2563eb);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.25rem;
+  }
+  .card-body .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .card-body .top h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--brand-dark);
+  }
+  .type-badge {
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--border);
+    line-height: 1;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.7rem;
+  }
+  .meta span { display: inline-flex; align-items: center; }
+  .meta .dot {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    flex: 1;
+    max-height: 5.25rem;        /* ~3 lines on desktop, ~4 on mobile */
+    min-height: 3.5rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.25rem;
+  }
+  .card-desc::-webkit-scrollbar {
+    width: 6px;
+  }
+  .card-desc::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .card-desc::-webkit-scrollbar-thumb {
+    background: rgba(26, 58, 92, 0.25);
+    border-radius: 3px;
+  }
+  .card-desc::-webkit-scrollbar-thumb:hover {
+    background: rgba(26, 58, 92, 0.4);
+  }
+
+  .card-footer { margin-top: auto; }
+  .view-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--brand-dark);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem 1.1rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    border: 1px solid var(--brand-dark);
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .view-btn:hover {
+    background: var(--brand-accent);
+    border-color: var(--brand-accent);
+    transform: translateX(2px);
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-secondary);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 700px) {
+    body { padding: 1rem 0.5rem; }
+    .gallery-header h1 { font-size: 1.6rem; }
+    .filter-bar { overflow-x: auto; padding-bottom: 0.25rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;   /* 1 column on mobile */
+      gap: 1.25rem;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="gallery" id="project-gallery" data-api="/projects.json" data-link-base="/projects/">
+  <header class="gallery-header">
+    <span class="badge">Our Work</span>
+    <h1>Completed Projects</h1>
+    <p>Proudly delivering exceptional residential and commercial construction across the region.</p>
+  </header>
+
+  <nav class="filter-bar" id="filter-bar">
+    <button data-filter="All" class="active">All Projects</button>
+  </nav>
+
+  <div class="grid" id="grid">
+    <div class="empty">Loading projects…</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var root     = document.getElementById("project-gallery");
+  var api      = root.dataset.api || "/projects.json";
+  var linkBase = root.dataset.linkBase || "/projects/";
+
+  // Embedded fallback (used only if the API/JON fails to load)
+  var FALLBACK = [
+    {"id":"1","name":"3208 Highlander Point, Gr...","slug":"highlander-point","location":"Sanford, NC","type":"Residential","dateCompleted":"2026-06-15","description":"A modern single-family residence with contemporary architecture, open-concept living, and energy-efficient finishes.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Highlander+Point","featured":true},
+    {"id":"2","name":"Sanford, NC Real Estate","slug":"sanford-nc-real-estate","location":"Sanford, NC","type":"Residential","dateCompleted":"2026-05-22","description":"A curated real estate development featuring modern townhomes and landscaped communal spaces.","image":"https://placehold.co/600x400/2563eb/ffffff?text=Sanford+NC"},
+    {"id":"3","name":"Troutman, NC Single Family","slug":"troutman-single-family","location":"Troutman, NC","type":"Residential","dateCompleted":"2026-04-10","description":"Custom single-family home blending Craftsman styling with modern interiors and a finished basement.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Troutman+Home"},
+    {"id":"4","name":"Montgomery, AL Real Estate","slug":"montgomery-al-real-estate","location":"Montgomery, AL","type":"Commercial","dateCompleted":"2026-03-05","description":"A mixed-use commercial property with retail frontage and upper-floor office space, fully renovated.","image":"https://placehold.co/600x400/475569/ffffff?text=Montgomery+AL"},
+    {"id":"5","name":"Pulte Homes in Atlanta, GA","slug":"pulte-homes-atlanta","location":"Atlanta, GA","type":"Residential","dateCompleted":"2026-02-18","description":"New-construction Pulte homes in a master-planned community with resort-style amenities.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Pulte+Atlanta","featured":true},
+    {"id":"6","name":"Lexington, NC Homes","slug":"lexington-nc-homes","location":"Lexington, NC","type":"Residential","dateCompleted":"2026-01-20","description":"A portfolio of newly renovated homes in historic downtown Lexington with modern upgrades.","image":"https://placehold.co/600x400/2563eb/ffffff?text=Lexington+Homes"},
+    {"id":"7","name":"Goldsboro, NC Real Estate","slug":"goldsboro-nc-real-estate","location":"Goldsboro, NC","type":"Residential","dateCompleted":"2025-11-30","description":"Suburban residential development with energy-efficient homes and tree-lined streetscapes.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Goldsboro+NC"},
+    {"id":"8","name":"143 Valleymist Ln","slug":"valleymist-ln","location":"Moore County, NC","type":"Residential","dateCompleted":"2025-10-12","description":"A custom-built luxury estate overlooking rolling hills, featuring a home theater and wine cellar.","image":"https://placehold.co/600x400/475569/ffffff?text=Valleymist+Ln"},
+    {"id":"9","name":"257 Rambling Rd","slug":"rambling-rd","location":"Greenfield, NC","type":"Residential","dateCompleted":"2025-09-08","description":"A charming Country-Rustic home with a wraparound porch and mature landscaping.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Rambling+Rd"},
+    {"id":"10","name":"1013 Milkweed Ct","slug":"milkweed-ct","location":"Zebulon, NC","type":"Residential","dateCompleted":"2025-08-14","description":"Contemporary two-story family home with a gourmet kitchen and finished basement recreation area.","image":"https://placehold.co/600x400/2563eb/ffffff?text=Milkweed+Ct"},
+    {"id":"11","name":"195 Moravian Ct","slug":"moravian-ct","location":"Advance, NC","type":"Renovation","dateCompleted":"2025-07-03","description":"Full interior renovation of a historic Moravian home preserving original character details.","image":"https://placehold.co/600x400/475569/ffffff?text=Moravian+Ct"},
+    {"id":"12","name":"1118 Woodbridge Blvd","slug":"woodbridge-blvd","location":"Lewisville, NC","type":"Residential","dateCompleted":"2025-05-27","description":"Waterfront townhome with panoramic lake views, premium finishes, and private dock access.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Woodbridge+Blvd","featured":true},
+    {"id":"13","name":"Houses For Rent in White","slug":"houses-for-rent-white","location":"White, NC","type":"Residential","dateCompleted":"2025-04-16","description":"A rental portfolio of modern, move-in-ready homes with consistent tenancy and strong returns.","image":"https://placehold.co/600x400/2563eb/ffffff?text=White+NC+Rentals"},
+    {"id":"14","name":"Apex NC Real Estate","slug":"apex-nc-real-estate","location":"Apex, NC","type":"Commercial","dateCompleted":"2025-03-09","description":"Mixed-use commercial-retail complex in downtown Apex with ground-floor storefronts and loft offices.","image":"https://placehold.co/600x400/475569/ffffff?text=Apex+NC"},
+    {"id":"15","name":"317 Glenlea Ln","slug":"glenlea-ln","location":"Greenville, NC","type":"Residential","dateCompleted":"2025-02-01","description":"A modern farmhouse with soaring ceilings, exposed beams, and a wraparound covered porch.","image":"https://placehold.co/600x400/1e3a8a/ffffff?text=Glenlea+Ln"}
+  ];
+
+  // Normalize API output -> internal shape
+  function normalize(p) {
+    return {
+      id:    p.id || p._id || p.slug,
+      name:  p.name || p.title || "Untitled Project",
+      slug:  p.slug || "",
+      location: p.location || "",
+      type:  p.type || p.category || "Residential",
+      date:  p.dateCompleted || p.actualCompletion || p.year || "",
+      description: p.description || p.excerpt || "",
+      image: p.image || p.featuredImage || p.coverImage || null,
+      featured: !!p.featured,
+      link:  p.link || (linkBase + (p.slug || ""))
+    };
+  }
+
+  // Pull projects dynamically from JSON (or API endpoint)
+  function loadProjects() {
+    return fetch(api, { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) { throw new Error("HTTP " + r.status); }
+        return r.json();
+      })
+      .then(function (json) {
+        var list = Array.isArray(json) ? json : (json.data || json.projects || []);
+        return list.map(normalize);
+      })
+      .catch(function (err) {
+        console.error("ProjectGallery — failed to load projects:", err);
+        return FALLBACK.map(normalize);
+      });
+  }
+
+  function fmtDate(v) {
+    if (!v) return "";
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return v;
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function render(posts) {
+    var grid = document.getElementById("grid");
+    var types = ["All"];
+    posts.forEach(function (p) {
+      var t = (p.type || "Residential").toLowerCase();
+      if (!~types.indexOf(p.type)) types.push(p.type);
+    });
+
+    // build filter bar
+    var bar = document.getElementById("filter-bar");
+    bar.innerHTML = "";
+    types.forEach(function (t, i) {
+      var btn = document.createElement("button");
+      btn.textContent = t === "All" ? "All Projects" : t;
+      btn.dataset.filter = t;
+      if (i === 0) { btn.classList.add("active"); btn.dataset.active = "true"; }
+      bar.appendChild(btn);
+    });
+
+    function renderList(list) {
+      grid.innerHTML = "";
+      if (!list.length) {
+        var e = document.createElement("div");
+        e.className = "empty";
+        e.textContent = "No projects match your selection.";
+        grid.appendChild(e);
+        return;
+      }
+      list.forEach(function (p, idx) {
+        var card = document.createElement("div");
+        card.className = "card";
+        var img = p.image
+          ? '<img class="card-img" src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" />'
+          : '<div class="card-img placeholder">Project Image</div>';
+        card.innerHTML =
+          img +
+          '<div class="card-body">' +
+            '<div class="top"><h3>' + esc(p.name) + '</h3>' +
+            ((p.featured || p.type) ? '<span class="type-badge">' + esc(p.type || "Project") + '</span>' : '') +
+            '</div>' +
+            '<div class="meta">' +
+              (p.location ? '<span class="dot"></span><span>' + esc(p.location) + '</span>' : "") +
+              (p.date ? '<span class="dot"></span><span>' + fmtDate(p.date) + '</span>' : "") +
+            '</div>' +
+            '<div class="card-desc">' + esc(p.description || "No description available.") + '</div>' +
+            '<div class="card-footer"><a href="' + esc(p.link) + '" class="view-btn">View Project \u2192</a></div>' +
+          '</div>';
+        grid.appendChild(card);
+        // fade-in stagger
+        setTimeout(function () { card.classList.add("loaded"); }, idx * 60);
+      });
+    }
+
+    renderList(posts);
+
+    // filter interaction
+    bar.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button[data-filter]");
+      if (!btn) return;
+      var sel = btn.dataset.filter;
+      [].forEach.call(bar.children, function (b) {
+        b.classList.remove("active");
+        b.dataset.active = "false";
+      });
+      btn.classList.add("active");
+      btn.dataset.active = "true";
+
+      var filtered = sel === "All" ? posts : posts.filter(function (p) { return p.type === sel; });
+      renderList(filtered);
+    });
+  }
+
+  // init
+  loadProjects().then(render);
+})();
+</script>
+</body>
+</html>
